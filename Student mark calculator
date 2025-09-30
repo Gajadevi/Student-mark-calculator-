@@ -1,0 +1,94 @@
+#include <stdio.h>
+#include <string.h>
+
+#define NUM_SUBJECTS 3
+#define MAX_NAME_LENGTH 50
+
+typedef struct {
+    char studentName[MAX_NAME_LENGTH];
+    int rollNumber;
+    int marks[NUM_SUBJECTS];
+    int totalMarks;
+    float averageMark;
+    char finalGrade;
+} Student;
+
+void getStudentDetails(Student *s);
+void calculateResults(Student *s);
+void displayResults(const Student *s);
+
+int main() {
+    Student currentStudent;
+
+    printf("--- Student Mark Calculator ---\n");
+    printf("This calculator processes marks for %d subjects.\n", NUM_SUBJECTS);
+
+    getStudentDetails(&currentStudent);
+    calculateResults(&currentStudent);
+    displayResults(&currentStudent);
+
+    return 0;
+}
+
+void getStudentDetails(Student *s) {
+    printf("\nEnter Student Name: ");
+    if (fgets(s->studentName, MAX_NAME_LENGTH, stdin) != NULL) {
+        size_t len = strlen(s->studentName);
+        if (len > 0 && s->studentName[len - 1] == '\n') {
+            s->studentName[len - 1] = '\0';
+        }
+    }
+
+    printf("Enter Roll Number: ");
+    if (scanf("%d", &s->rollNumber) != 1) {
+        return;
+    }
+
+    printf("\nEnter Marks (out of 100) for %d subjects:\n", NUM_SUBJECTS);
+    for (int i = 0; i < NUM_SUBJECTS; i++) {
+        printf("Subject %d Mark: ", i + 1);
+        if (scanf("%d", &s->marks[i]) != 1) {
+            while (getchar() != '\n');
+            i--;
+        }
+    }
+}
+
+void calculateResults(Student *s) {
+    s->totalMarks = 0;
+
+    for (int i = 0; i < NUM_SUBJECTS; i++) {
+        s->totalMarks += s->marks[i];
+    }
+
+    s->averageMark = (float)s->totalMarks / NUM_SUBJECTS;
+
+    if (s->averageMark >= 90) {
+        s->finalGrade = 'A';
+    } else if (s->averageMark >= 80) {
+        s->finalGrade = 'B';
+    } else if (s->averageMark >= 70) {
+        s->finalGrade = 'C';
+    } else if (s->averageMark >= 60) {
+        s->finalGrade = 'D';
+    } else {
+        s->finalGrade = 'F';
+    }
+}
+
+void displayResults(const Student *s) {
+    printf("\n--- Student Report ---\n");
+    printf("Name: %s\n", s->studentName);
+    printf("Roll Number: %d\n", s->rollNumber);
+
+    printf("\nSubject Marks:\n");
+    for (int i = 0; i < NUM_SUBJECTS; i++) {
+        printf("  Subject %d: %d\n", i + 1, s->marks[i]);
+    }
+
+    printf("\nSUMMARY:\n");
+    printf("Total Marks: %d\n", s->totalMarks);
+    printf("Average Mark: %.2f\n", s->averageMark);
+    printf("Final Grade: %c\n", s->finalGrade);
+    printf("----------------------\n");
+}
